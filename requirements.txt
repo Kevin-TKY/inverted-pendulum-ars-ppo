@@ -1,0 +1,10 @@
+gymnasium[mujoco]>=1.0
+numpy>=2.0
+matplotlib>=3.8
+imageio>=2.34
+pillow>=10.0
+torch>=2.2
+
+# For running pa4/PA4_student.ipynb
+jupyter
+ipykernel

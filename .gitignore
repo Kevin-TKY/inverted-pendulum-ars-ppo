@@ -1,0 +1,34 @@
+# Course handouts
+/CS_4789___Programming_Assignments_*.md
+/CS_4789___Programming_Assignments_*.pdf
+
+# Python and Jupyter
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Training outputs and logs
+/artifacts/
+/logs/
+*.log
+*.pt
+*.pth
+*.npy
+*.npz
+
+# Local settings and credentials
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
