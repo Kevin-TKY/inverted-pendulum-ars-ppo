@@ -1,10 +1,4 @@
-"""PPO as in lecture (notes 2.4.2): KL-penalty update with a learned baseline b(s).
-
-Per data-collection epoch j, run pi_theta' for n_j steps, then take N_up gradient steps with
-    grad = 1/n sum_i grad log pi_theta(a_i|s_i) * ( w_i * (G_i - b(s_i)) + lambda ),
-    w_i = pi_theta(a_i|s_i) / pi_theta'(a_i|s_i),
-where G_i is the discounted return-to-go and b is a network regressed onto G (notes Example 2.4).
-"""
+"""PPO with a fixed forward KL penalty and a separate learned value function."""
 
 from __future__ import annotations
 
@@ -12,10 +6,10 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.distributions import Categorical, Normal
 
-from pa4.rollout import CsvLogger
+from .rollout import CsvLogger
 
 
 @dataclass
@@ -66,12 +60,10 @@ class PolicyWithBaseline(nn.Module):
             self.log_std = nn.Parameter(torch.zeros(act_dim))
 
     def dist(self, obs: torch.Tensor):
-        # TODO 6 start
         output = self.policy_net(obs)
         if self.discrete:
             return Categorical(logits=output)
         return Normal(output, self.log_std.exp())
-        # TODO 6 end
 
     def baseline(self, obs: torch.Tensor) -> torch.Tensor:
         return self.baseline_net(obs).squeeze(-1)
@@ -99,7 +91,6 @@ def compute_returns(
     gamma: float,
 ) -> np.ndarray:
     """Discounted return-to-go G_t. `dones` is True where an episode ended (fell or hit the limit)."""
-    # TODO 7 start
     returns = np.empty_like(rewards, dtype=np.float32)
     running_return = last_baseline
     for t in reversed(range(len(rewards))):
@@ -108,7 +99,6 @@ def compute_returns(
         running_return = float(rewards[t]) + gamma * running_return
         returns[t] = running_return
     return returns
-    # TODO 7 end
 
 
 def collect_rollout(env, pb: PolicyWithBaseline, n_steps: int, obs):
@@ -156,7 +146,10 @@ def collect_rollout(env, pb: PolicyWithBaseline, n_steps: int, obs):
     }
 
 
-def ppo_update(pb: PolicyWithBaseline, optimizer, batch, cfg: PPOConfig) -> dict:
+def ppo_update(pb: PolicyWithBaseline, optimizer, batch, cfg: PPOConfig, *, rng=None) -> dict:
+    """Optimize one batch. The training loop maintains a shuffle stream across updates."""
+    if rng is None:
+        rng = np.random.RandomState(cfg.seed)
     obs = torch.as_tensor(batch["obs"], dtype=torch.float32)
     if pb.discrete:
         act = torch.as_tensor(batch["act"], dtype=torch.int64)
@@ -171,34 +164,26 @@ def ppo_update(pb: PolicyWithBaseline, optimizer, batch, cfg: PPOConfig) -> dict
     idx = np.arange(n)
     stats = {"policy_loss": [], "baseline_loss": [], "entropy": [], "approx_kl": []}
     for _ in range(cfg.n_epochs):
-        np.random.shuffle(idx)
+        rng.shuffle(idx)
         for start in range(0, n, cfg.minibatch_size):
             mb = idx[start : start + cfg.minibatch_size]
-            # TODO 8 start
             dist = pb.dist(obs[mb])
             logp = dist.log_prob(act[mb])
             entropy = dist.entropy()
             if not pb.discrete:
                 logp = logp.sum(dim=-1)
                 entropy = entropy.sum(dim=-1)
-            # TODO 8 end
 
-            # TODO 9 start
             ratio = torch.exp(logp - old_logp[mb])
             policy_loss = -(ratio * adv[mb] + cfg.kl_lambda * logp).mean()
-            # TODO 9 end
 
-            # TODO 10 start
             baseline_loss = 0.5 * (ret[mb] - pb.baseline(obs[mb])).square().mean()
-            # TODO 10 end
 
-            # TODO 11 start
             loss = policy_loss + cfg.baseline_coef * baseline_loss - cfg.ent_coef * entropy.mean()
             optimizer.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(pb.parameters(), cfg.max_grad_norm)
             optimizer.step()
-            # TODO 11 end
             with torch.no_grad():
                 log_ratio = logp - old_logp[mb]
                 stats["policy_loss"].append(policy_loss.item())
@@ -213,7 +198,7 @@ def ppo_update(pb: PolicyWithBaseline, optimizer, batch, cfg: PPOConfig) -> dict
 
 
 def _eval_mean(env, pb: PolicyWithBaseline, n: int, seed: int) -> tuple[float, float]:
-    from pa4.rollout import evaluate
+    from .rollout import evaluate
 
     return evaluate(env, lambda o: pb.act(o, deterministic=True), n, seed=seed)
 
@@ -248,10 +233,15 @@ def train_ppo(
     if pb is None:
         pb = make_policy(env, cfg)
     opt = torch.optim.Adam(pb.parameters(), lr=cfg.lr)
-    logger = CsvLogger(log_path, ["timesteps", "iteration", "mean_return", "std_return", *STAT_KEYS])
-    greedy = lambda o: pb.act(o, deterministic=True)
+    logger = CsvLogger(
+        log_path, ["timesteps", "iteration", "mean_return", "std_return", *STAT_KEYS]
+    )
+    # Preserve the MT19937 shuffle order used by the archived benchmark.
+    rng = np.random.RandomState(cfg.seed)
 
-    obs, _ = env.reset(seed=cfg.seed)
+    def greedy(obs):
+        return pb.act(obs, deterministic=True)
+
     timesteps = 0
     iteration = 0
     mean_r, std_r = _eval_mean(env, pb, cfg.n_eval, seed=cfg.seed + 10_000)
@@ -272,9 +262,11 @@ def train_ppo(
         obs = roll["last_obs"]
         timesteps += cfg.n_steps
         with torch.no_grad():
-            last_b = float(pb.baseline(torch.as_tensor(obs, dtype=torch.float32).unsqueeze(0)).item())
+            last_b = float(
+                pb.baseline(torch.as_tensor(obs, dtype=torch.float32).unsqueeze(0)).item()
+            )
         roll["ret"] = compute_returns(roll["rew"], roll["done"], last_b, cfg.gamma)
-        stats = ppo_update(pb, opt, roll, cfg)
+        stats = ppo_update(pb, opt, roll, cfg, rng=rng)
         iteration += 1
         mean_r, std_r = _eval_mean(env, pb, cfg.n_eval, seed=cfg.seed + 10_000)
         logger.log(
@@ -290,6 +282,7 @@ def train_ppo(
             f"[PPO] iter={iteration:4d} steps={timesteps:7d} "
             f"eval={mean_r:.1f}±{std_r:.1f}  b-loss={stats['baseline_loss']:.3f}"
         )
+        # Evaluation reused the simulator. Start a new episode for each batch.
         obs, _ = env.reset()
     logger.close()
     return pb

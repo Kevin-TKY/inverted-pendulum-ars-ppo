@@ -1,11 +1,10 @@
-"""Inverted pendulum env helpers (continuous + discretized torque)."""
+"""Inverted pendulum env helpers (continuous and discrete actuator commands)."""
 
 from __future__ import annotations
 
 import gymnasium as gym
 import numpy as np
 from gymnasium.spaces import Discrete
-
 
 ENV_ID = "InvertedPendulum-v5"
 # MuJoCo pole capsule half-length is 0.3, hinge-to-tip is 0.6.
@@ -16,7 +15,7 @@ RAIL_LIMIT = 1.0  # cart slider range is [-1, 1] m
 
 
 class DiscreteActionWrapper(gym.ActionWrapper):
-    """Map Discrete(K) to evenly spaced scalar forces in the base Box space."""
+    """Map Discrete(K) to evenly spaced actuator commands in the base Box space."""
 
     def __init__(self, env: gym.Env, n_actions: int = 6):
         super().__init__(env)
@@ -28,8 +27,10 @@ class DiscreteActionWrapper(gym.ActionWrapper):
         self.action_space = Discrete(n_actions)
 
     def action(self, action):
-        force = self.bins[int(action)]
-        return np.array([force], dtype=np.float32)
+        if not self.action_space.contains(action):
+            raise ValueError(f"Invalid discrete action: {action}")
+        command = self.bins[int(action)]
+        return np.array([command], dtype=np.float32)
 
 
 def make_env(

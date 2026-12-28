@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pa4.env import kinematics_from_obs
+from .env import kinematics_from_obs
 
 
 @dataclass
@@ -28,16 +28,16 @@ class Episode:
 
     @property
     def length(self) -> int:
-        return int(len(self.rewards))
+        return len(self.rewards)
 
     def save(self, path: str | Path):
-        """Save everything except frames, so figures can be redrawn without re-running."""
+        """Save the observations and rewards needed to redraw trajectories."""
         np.savez_compressed(path, observations=self.observations, rewards=self.rewards)
 
     @classmethod
-    def load(cls, path: str | Path) -> "Episode":
-        data = np.load(path)
-        return episode_from_observations(data["observations"], data["rewards"])
+    def load(cls, path: str | Path) -> Episode:
+        with np.load(path, allow_pickle=False) as data:
+            return episode_from_observations(data["observations"], data["rewards"])
 
 
 def episode_from_observations(observations: np.ndarray, rewards: np.ndarray) -> Episode:

@@ -1,0 +1,38 @@
+name: CPU checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify saved results without training dependencies
+        run: |
+          python -S analyze.py
+          python -S analyze.py docs/replication-linux.csv
+          python -S plot_results.py
+          git diff --exit-code -- docs/checkpoint-outcomes.svg
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Check solvers, metrics and policy replay
+        run: python test.py
+      - name: Exercise all six training configurations
+        run: |
+          python benchmark.py --seeds 0 --steps 2048 --workers 1 --out artifacts/ci
+          python analyze.py artifacts/ci/results.csv
+          python replay.py artifacts/ci/seeds/seed0/ars_continuous
+          python replay.py artifacts/ci/lambda0/seed0/ppo_discrete
