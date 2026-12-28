@@ -6,7 +6,7 @@ English · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md)
 
 ![Four policies balancing from the same starting state, with pole angle plotted over time](docs/controllers.gif)
 
-*Each panel shows a successful policy on the same reset, played at 5× speed. The demonstrations use training seeds 0, 0, 2 and 0 from left to right.*
+*For this demo only, I selected the lowest-numbered training seed that earned 1,000 in the final evaluation for each controller. All four start from the same state so you can compare 40 seconds of motion at 5× speed. [Selected seeds](docs/experiments.md#what-equal-returns-conceal)*
 
 I implemented **Augmented Random Search (ARS)** in NumPy and **KL-penalized Proximal Policy Optimization (PPO)** in PyTorch. Across 30 training runs in MuJoCo, I compared how quickly each method reaches full return, whether it still scores 1,000 at the end, and how much motion the score hides.
 
@@ -42,6 +42,8 @@ The chart shows the final evaluation for every training seed. Orange cells reach
 ![Final scores for all 30 runs. Without the KL penalty, all five continuous PPO runs reached 1,000 but ended below it](docs/checkpoint-outcomes.svg)
 
 **Continuous PPO without the penalty reached 1,000 on all five seeds and finished there on none.** Seed 0 first reached 1,000 at step 12,288 and finished at 74. With the penalty, three of five seeds reached 1,000 and all three ended there.
+
+Training continues after the first perfect score. Without the penalty, continuous PPO’s [mean estimated KL divergence](docs/experiments.md#removing-the-ppo-penalty) rose from 0.00546 to 0.95710, about 175×. Larger changes in action probabilities during later updates could undo a balancing strategy that already worked.
 
 These figures use the original Apple Silicon runs. On Linux, one of the five unpenalized continuous PPO runs still scored 1,000 at the end. The penalty improved mean final return on both systems. [Compare both runs and their limitations](docs/experiments.md#replication-on-linux).
 
