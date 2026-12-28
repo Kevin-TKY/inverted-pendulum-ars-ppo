@@ -1,11 +1,4 @@
-"""Cross-run comparison figures from the artifacts written by `pa4.train`.
-
-    python -m pa4.make_figures --out artifacts
-
-Single-seed figures use artifacts/<run>/. If artifacts/seeds/seed*/<run>/ exist
-(see pa4/scripts/run_seeds.sh), multi-seed curves, a per-seed dot plot and a
-summary table are written too.
-"""
+"""Build comparison figures from single runs or a benchmark output directory."""
 
 from __future__ import annotations
 
@@ -15,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from pa4.rollout import Episode
-from pa4.vis import (
+from pendulum_rl.rollout import Episode
+from pendulum_rl.vis import (
     SERIES,
     animate_episodes,
     plot_learning_curves,
@@ -63,11 +56,17 @@ def final_return(run_dir: Path) -> float:
 def comparison_runs(out: Path) -> dict[str, Path]:
     """One run per configuration for the side-by-side figures: the lowest seed whose final eval
     return is 1000, falling back to artifacts/<run>/ when no seed run solved the task."""
-    seed_dirs = sorted((out / "seeds").glob("seed*"))
+    seed_dirs = sorted(
+        (d for d in (out / "seeds").glob("seed*") if d.name[4:].isdigit()),
+        key=lambda d: int(d.name[4:]),
+    )
     runs = {}
     for label, run in RUNS.items():
-        solved = [d / run for d in seed_dirs
-                  if (d / run / "episodes" / "after.npz").exists() and final_return(d / run) >= 1000]
+        solved = [
+            d / run
+            for d in seed_dirs
+            if (d / run / "episodes" / "after.npz").exists() and final_return(d / run) >= 1000
+        ]
         if solved:
             runs[label] = solved[0]
         elif (out / run / "train.csv").exists():
@@ -76,9 +75,11 @@ def comparison_runs(out: Path) -> dict[str, Path]:
 
 
 def lambda_ablation(out: Path):
-    """PPO with the lecture KL penalty (lambda = 1, artifacts/seeds/) against lambda = 0 (artifacts/lambda0/)."""
+    """PPO with the default KL penalty (lambda = 1, artifacts/seeds/) against lambda = 0 (artifacts/lambda0/)."""
     runs, colors = {}, []
-    for k, (name, run) in enumerate([("continuous", "ppo_continuous"), ("discrete", "ppo_discrete")]):
+    for k, (name, run) in enumerate(
+        [("continuous", "ppo_continuous"), ("discrete", "ppo_discrete")]
+    ):
         for lam, root in [("1", out / "seeds"), ("0", out / "lambda0")]:
             csvs = sorted(root.glob(f"seed*/{run}/train.csv"))
             if csvs:
@@ -89,7 +90,10 @@ def lambda_ablation(out: Path):
 
 
 def seed_summary(out: Path):
-    seed_dirs = sorted((out / "seeds").glob("seed*"))
+    seed_dirs = sorted(
+        (d for d in (out / "seeds").glob("seed*") if d.name[4:].isdigit()),
+        key=lambda d: int(d.name[4:]),
+    )
     table = {}
     for label, run in RUNS.items():
         dirs = [d / run for d in seed_dirs if (d / run / "episodes" / "after.npz").exists()]
@@ -100,8 +104,10 @@ def seed_summary(out: Path):
                     table[label][k].append(v)
     if not table:
         return
-    plot_learning_curves_seeds({k: [d / "train.csv" for d in v["dirs"]] for k, v in table.items()},
-                               out / "learning_curves_seeds.png")
+    plot_learning_curves_seeds(
+        {k: [d / "train.csv" for d in v["dirs"]] for k, v in table.items()},
+        out / "learning_curves_seeds.png",
+    )
     plot_seed_metrics(table, out / "seed_metrics.png", METRICS)
 
     lines = ["| config | seeds | " + " | ".join(METRICS) + " |", "|---" * (len(METRICS) + 2) + "|"]
@@ -125,7 +131,9 @@ def main():
     out = Path(p.parse_args().out)
     runs = comparison_runs(out)
     if runs:
-        plot_learning_curves({k: d / "train.csv" for k, d in runs.items()}, out / "learning_curves.png")
+        plot_learning_curves(
+            {k: d / "train.csv" for k, d in runs.items()}, out / "learning_curves.png"
+        )
         trained = {k: Episode.load(d / "episodes" / "after.npz") for k, d in runs.items()}
         plot_path_in_space(trained, out / "trained_paths.png")
         animate_episodes(trained, out / "trained_comparison.gif")

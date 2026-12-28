@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="480" viewBox="0 0 980 480" role="img" aria-labelledby="title desc">
+<title id="title">Final evaluation return by training seed</title>
+<desc id="desc">Each cell shows the mean reward over five evaluation episodes at the last update. Orange cells reached 1,000 earlier but finished below it.</desc>
+<rect width="980" height="480" rx="16" fill="#FAFBFD"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" fill="#172F4A" font-size="18">
+<text x="28" y="43" font-size="26" font-weight="bold">Final evaluation return by training seed</text>
+<rect x="30" y="65" width="20" height="20" rx="4" fill="#D9F3E8" stroke="#045B47"/>
+<text x="60" y="82" fill="#045B47">Full score at end</text>
+<rect x="322" y="65" width="20" height="20" rx="4" fill="#FFE6CE" stroke="#8E3908"/>
+<text x="352" y="82" fill="#8E3908">Full score only earlier</text>
+<rect x="649" y="65" width="20" height="20" rx="4" fill="#E8EDF5" stroke="#3C4E6C"/>
+<text x="679" y="82" fill="#3C4E6C">Never reached 1,000</text>
+<text x="352" y="125" text-anchor="middle">Seed 0</text>
+<text x="484" y="125" text-anchor="middle">Seed 1</text>
+<text x="616" y="125" text-anchor="middle">Seed 2</text>
+<text x="748" y="125" text-anchor="middle">Seed 3</text>
+<text x="880" y="125" text-anchor="middle">Seed 4</text>
+<text x="28" y="166">Continuous ARS</text>
+<rect x="290" y="137" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="352" y="166" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="422" y="137" width="124" height="44" rx="6" fill="#E8EDF5"><title>Never reached 1,000</title></rect>
+<text x="484" y="166" text-anchor="middle" fill="#3C4E6C" font-weight="bold">184.6</text>
+<rect x="554" y="137" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="616" y="166" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="686" y="137" width="124" height="44" rx="6" fill="#E8EDF5"><title>Never reached 1,000</title></rect>
+<text x="748" y="166" text-anchor="middle" fill="#3C4E6C" font-weight="bold">130.8</text>
+<rect x="818" y="137" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="880" y="166" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<text x="28" y="217">Discrete ARS</text>
+<rect x="290" y="188" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="352" y="217" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="422" y="188" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="484" y="217" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="554" y="188" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="616" y="217" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="686" y="188" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="748" y="217" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="818" y="188" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="880" y="217" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<text x="28" y="278">Continuous PPO · λ = 1</text>
+<rect x="290" y="249" width="124" height="44" rx="6" fill="#E8EDF5"><title>Never reached 1,000</title></rect>
+<text x="352" y="278" text-anchor="middle" fill="#3C4E6C" font-weight="bold">583.8</text>
+<rect x="422" y="249" width="124" height="44" rx="6" fill="#E8EDF5"><title>Never reached 1,000</title></rect>
+<text x="484" y="278" text-anchor="middle" fill="#3C4E6C" font-weight="bold">477.6</text>
+<rect x="554" y="249" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="616" y="278" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="686" y="249" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="748" y="278" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="818" y="249" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="880" y="278" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<text x="28" y="329">Continuous PPO · λ = 0</text>
+<rect x="290" y="300" width="124" height="44" rx="6" fill="#FFE6CE"><title>Full score only earlier</title></rect>
+<text x="352" y="329" text-anchor="middle" fill="#8E3908" font-weight="bold">74</text>
+<rect x="422" y="300" width="124" height="44" rx="6" fill="#FFE6CE"><title>Full score only earlier</title></rect>
+<text x="484" y="329" text-anchor="middle" fill="#8E3908" font-weight="bold">61</text>
+<rect x="554" y="300" width="124" height="44" rx="6" fill="#FFE6CE"><title>Full score only earlier</title></rect>
+<text x="616" y="329" text-anchor="middle" fill="#8E3908" font-weight="bold">55.8</text>
+<rect x="686" y="300" width="124" height="44" rx="6" fill="#FFE6CE"><title>Full score only earlier</title></rect>
+<text x="748" y="329" text-anchor="middle" fill="#8E3908" font-weight="bold">87.6</text>
+<rect x="818" y="300" width="124" height="44" rx="6" fill="#FFE6CE"><title>Full score only earlier</title></rect>
+<text x="880" y="329" text-anchor="middle" fill="#8E3908" font-weight="bold">4</text>
+<text x="28" y="390">Discrete PPO · λ = 1</text>
+<rect x="290" y="361" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="352" y="390" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="422" y="361" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="484" y="390" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="554" y="361" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="616" y="390" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="686" y="361" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="748" y="390" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="818" y="361" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="880" y="390" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<text x="28" y="441">Discrete PPO · λ = 0</text>
+<rect x="290" y="412" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="352" y="441" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="422" y="412" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="484" y="441" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="554" y="412" width="124" height="44" rx="6" fill="#FFE6CE"><title>Full score only earlier</title></rect>
+<text x="616" y="441" text-anchor="middle" fill="#8E3908" font-weight="bold">601.2</text>
+<rect x="686" y="412" width="124" height="44" rx="6" fill="#D9F3E8"><title>Full score at end</title></rect>
+<text x="748" y="441" text-anchor="middle" fill="#045B47" font-weight="bold">1,000</text>
+<rect x="818" y="412" width="124" height="44" rx="6" fill="#FFE6CE"><title>Full score only earlier</title></rect>
+<text x="880" y="441" text-anchor="middle" fill="#8E3908" font-weight="bold">118.4</text>
+</g>
+</svg>

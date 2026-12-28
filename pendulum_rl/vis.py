@@ -14,8 +14,8 @@ import numpy as np
 from matplotlib.collections import LineCollection
 from matplotlib.patches import FancyBboxPatch, Wedge
 
-from pa4.env import DT, POLE_LENGTH, RAIL_LIMIT, PHI_LIMIT
-from pa4.rollout import Episode
+from .env import DT, PHI_LIMIT, POLE_LENGTH, RAIL_LIMIT
+from .rollout import Episode
 
 # ---------------------------------------------------------------------------
 # Style
@@ -133,8 +133,13 @@ class _PendulumArtist:
         self.wedge = _failure_wedge(0.0)
         ax.add_patch(self.wedge)
         self.cart = FancyBboxPatch(
-            (0, 0), CART_W, CART_H, boxstyle="round,pad=0,rounding_size=0.015",
-            facecolor=INK_2, edgecolor="none", zorder=3,
+            (0, 0),
+            CART_W,
+            CART_H,
+            boxstyle="round,pad=0,rounding_size=0.015",
+            facecolor=INK_2,
+            edgecolor="none",
+            zorder=3,
         )
         ax.add_patch(self.cart)
         self.trail_lc = LineCollection([], linewidths=1.6, zorder=2, capstyle="round")
@@ -198,10 +203,18 @@ def draw_film_strip(fig, gridspec_row, ep: Episode, n_frames: int = 8, half_widt
         last_and_fell = (i == n - 1) and _fell(ep)
         _PendulumArtist(ax, trail=min(25, i)).update(ep, i, failed=last_and_fell)
         _style_scene(ax, (x - half_width, x + half_width))
-        ax.set_title(f"t = {i * DT:.2f} s", fontsize=8, fontweight="normal", color=INK_2, loc="center")
+        ax.set_title(
+            f"t = {i * DT:.2f} s", fontsize=8, fontweight="normal", color=INK_2, loc="center"
+        )
         label = "fell" if last_and_fell else f"x = {x:+.2f} m"
         ax.text(
-            0.5, -0.02, label, transform=ax.transAxes, ha="center", va="top", fontsize=7.5,
+            0.5,
+            -0.02,
+            label,
+            transform=ax.transAxes,
+            ha="center",
+            va="top",
+            fontsize=7.5,
             color=FAIL if last_and_fell else MUTED,
             fontweight="bold" if last_and_fell else "normal",
         )
@@ -221,8 +234,14 @@ def _phi_axis(ax, ep: Episode, color=POLE, label=None):
     ax.set_ylim(-lim, lim)
     ax.set_ylabel(r"pole angle $\varphi$ (rad)")
     ax.text(
-        0.995, 0.98, "terminates", transform=ax.transAxes, ha="right", va="top",
-        fontsize=7.5, color=FAIL,
+        0.995,
+        0.98,
+        "terminates",
+        transform=ax.transAxes,
+        ha="right",
+        va="top",
+        fontsize=7.5,
+        color=FAIL,
     )
 
 
@@ -235,8 +254,16 @@ def _x_axis(ax, ep: Episode, color=INK_2):
     ax.set_ylim(-RAIL_LIMIT * 1.15, RAIL_LIMIT * 1.15)
     ax.set_ylabel("cart x (m)")
     ax.set_xlabel("time (s)")
-    ax.text(0.995, (RAIL_LIMIT * 1.15 + RAIL_LIMIT) / (2.3 * RAIL_LIMIT), "rail end",
-            transform=ax.transAxes, ha="right", va="bottom", fontsize=7.5, color=MUTED)
+    ax.text(
+        0.995,
+        (RAIL_LIMIT * 1.15 + RAIL_LIMIT) / (2.3 * RAIL_LIMIT),
+        "rail end",
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=7.5,
+        color=MUTED,
+    )
 
 
 def _phase_axis(ax, ep: Episode, fig):
@@ -254,15 +281,38 @@ def _phase_axis(ax, ep: Episode, fig):
     ax.add_collection(lc)
     ax.plot(phi[0], phidot[0], "o", color=INK, ms=6, zorder=3)
     halo = [matplotlib.patheffects.withStroke(linewidth=2.5, foreground=SURFACE)]
-    ax.annotate("start", (phi[0], phidot[0]), xytext=(-8, 8), textcoords="offset points",
-                ha="right", fontsize=7.5, color=INK, path_effects=halo)
+    ax.annotate(
+        "start",
+        (phi[0], phidot[0]),
+        xytext=(-8, 8),
+        textcoords="offset points",
+        ha="right",
+        fontsize=7.5,
+        color=INK,
+        path_effects=halo,
+    )
     end_color = FAIL if _fell(ep) else INK
-    ax.plot(phi[-1], phidot[-1], "o", color=end_color, ms=6, zorder=3,
-            markeredgecolor=SURFACE, markeredgewidth=1)
+    ax.plot(
+        phi[-1],
+        phidot[-1],
+        "o",
+        color=end_color,
+        ms=6,
+        zorder=3,
+        markeredgecolor=SURFACE,
+        markeredgewidth=1,
+    )
     right = phi[-1] < 0  # put the label on the side facing the center
-    ax.annotate("fell" if _fell(ep) else "end", (phi[-1], phidot[-1]),
-                xytext=(8 if right else -8, -12), ha="left" if right else "right",
-                textcoords="offset points", fontsize=7.5, color=end_color, path_effects=halo)
+    ax.annotate(
+        "fell" if _fell(ep) else "end",
+        (phi[-1], phidot[-1]),
+        xytext=(8 if right else -8, -12),
+        ha="left" if right else "right",
+        textcoords="offset points",
+        fontsize=7.5,
+        color=end_color,
+        path_effects=halo,
+    )
     xlim = max(PHI_LIMIT * 1.35, float(np.abs(phi).max()) * 1.12)
     ax.set_xlim(-xlim, xlim)
     ax.set_ylim(-ymax, ymax)
@@ -279,12 +329,29 @@ def _phase_axis(ax, ep: Episode, fig):
 
 def _card(fig, outer, ep: Episode, title: str):
     """One trajectory card: film strip / phi(t) / x(t) / phase portrait."""
-    g = outer.subgridspec(3, 2, height_ratios=[1.25, 1, 1], width_ratios=[2.4, 1], hspace=0.45, wspace=0.18)
+    g = outer.subgridspec(
+        3, 2, height_ratios=[1.25, 1, 1], width_ratios=[2.4, 1], hspace=0.45, wspace=0.18
+    )
     strip = draw_film_strip(fig, g[0, :], ep)
-    strip[0].text(0.0, 1.32, title, transform=strip[0].transAxes, fontsize=11,
-                  fontweight="bold", color=INK, va="bottom")
-    strip[0].text(0.0, 1.17, _status(ep), transform=strip[0].transAxes, fontsize=8.5,
-                  color=FAIL if _fell(ep) else INK_2, va="bottom")
+    strip[0].text(
+        0.0,
+        1.32,
+        title,
+        transform=strip[0].transAxes,
+        fontsize=11,
+        fontweight="bold",
+        color=INK,
+        va="bottom",
+    )
+    strip[0].text(
+        0.0,
+        1.17,
+        _status(ep),
+        transform=strip[0].transAxes,
+        fontsize=8.5,
+        color=FAIL if _fell(ep) else INK_2,
+        va="bottom",
+    )
     ax_ph = fig.add_subplot(g[1, 0])
     ax_x = fig.add_subplot(g[2, 0], sharex=ax_ph)
     _phi_axis(ax_ph, ep)
@@ -306,8 +373,9 @@ def plot_trajectory(ep: Episode, path: str | Path, title: str = "Rollout") -> Pa
     return path
 
 
-def plot_before_after(before: Episode, after: Episode, path: str | Path,
-                      titles=("Before training", "After training")) -> Path:
+def plot_before_after(
+    before: Episode, after: Episode, path: str | Path, titles=("Before training", "After training")
+) -> Path:
     """Two trajectory cards stacked: initial policy vs trained policy."""
     path = _ensure_parent(path)
     fig = plt.figure(figsize=(11, 12))
@@ -324,8 +392,9 @@ def plot_path_in_space(episodes: dict[str, Episode], path: str | Path, n_sticks:
     and colored by time, with the full tip path underneath. One panel per episode."""
     path = _ensure_parent(path)
     k = len(episodes)
-    fig, axes = plt.subplots(k, 1, figsize=(10, 2.6 * k + 0.8), squeeze=False,
-                             gridspec_kw=dict(hspace=0.55))
+    fig, axes = plt.subplots(
+        k, 1, figsize=(10, 2.6 * k + 0.8), squeeze=False, gridspec_kw={"hspace": 0.55}
+    )
     for ax, (name, ep) in zip(axes[:, 0], episodes.items()):
         _draw_rail(ax)
         n = len(ep.phi)
@@ -335,7 +404,9 @@ def plot_path_in_space(episodes: dict[str, Episode], path: str | Path, n_sticks:
         idx = np.unique(np.linspace(0, n - 1, min(n_sticks, n)).round().astype(int))
         for i in idx:
             c = TIME_CMAP(t[i] / tmax)
-            ax.plot([ep.cart_x[i], ep.tip_x[i]], [0, ep.tip_z[i]], color=c, lw=1.1, alpha=0.75, zorder=2)
+            ax.plot(
+                [ep.cart_x[i], ep.tip_x[i]], [0, ep.tip_z[i]], color=c, lw=1.1, alpha=0.75, zorder=2
+            )
         i = n - 1
         end_c = FAIL if _fell(ep) else INK
         ax.plot([ep.cart_x[i], ep.tip_x[i]], [0, ep.tip_z[i]], color=end_c, lw=2.6, zorder=3)
@@ -344,8 +415,16 @@ def plot_path_in_space(episodes: dict[str, Episode], path: str | Path, n_sticks:
         ax.spines["bottom"].set_visible(False)
         ax.tick_params(axis="x", length=0)
         ax.set_title(name, fontsize=10, pad=10)
-        ax.text(1.0, 1.06, _status(ep), transform=ax.transAxes, ha="right", va="bottom",
-                fontsize=8.5, color=FAIL if _fell(ep) else INK_2)
+        ax.text(
+            1.0,
+            1.06,
+            _status(ep),
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=8.5,
+            color=FAIL if _fell(ep) else INK_2,
+        )
     axes[-1, 0].set_xlabel("cart / tip x (m)")
     sm = plt.cm.ScalarMappable(cmap=TIME_CMAP, norm=plt.Normalize(0, 1))
     cax = axes[-1, 0].inset_axes([0.3, -0.62, 0.4, 0.07])
@@ -358,8 +437,11 @@ def plot_path_in_space(episodes: dict[str, Episode], path: str | Path, n_sticks:
     return path
 
 
-def plot_checkpoint_progress(episodes: dict[str, Episode], path: str | Path,
-                             title: str = "Pole angle at training checkpoints") -> Path:
+def plot_checkpoint_progress(
+    episodes: dict[str, Episode],
+    path: str | Path,
+    title: str = "Pole angle at training checkpoints",
+) -> Path:
     """Small multiples of phi(t) for rollouts at successive checkpoints."""
     path = _ensure_parent(path)
     k = len(episodes)
@@ -370,8 +452,12 @@ def plot_checkpoint_progress(episodes: dict[str, Episode], path: str | Path,
         ax.set_ylabel("")
         ax.set_yticks([-PHI_LIMIT, 0, PHI_LIMIT])
         ax.texts[-1].set_visible(False)
-        ax.set_title(f"{name}  ·  {_status(ep)}", fontsize=8.5, fontweight="normal",
-                     color=FAIL if _fell(ep) else INK_2)
+        ax.set_title(
+            f"{name}  ·  {_status(ep)}",
+            fontsize=8.5,
+            fontweight="normal",
+            color=FAIL if _fell(ep) else INK_2,
+        )
     axes[0, 0].set_xlim(0, t_max)
     axes[-1, 0].set_xlabel("time (s)")
     fig.supylabel(r"pole angle $\varphi$ (rad)   [red = terminates]", fontsize=9, color=INK_2)
@@ -394,14 +480,26 @@ def _read_csv(csv_path) -> np.ndarray:
     return np.atleast_1d(rows)
 
 
-def plot_learning_curves(runs: dict[str, str | Path], path: str | Path, max_return: float = 1000.0,
-                         title: str = "Evaluation return vs environment steps") -> Path:
+def plot_learning_curves(
+    runs: dict[str, str | Path],
+    path: str | Path,
+    max_return: float = 1000.0,
+    title: str = "Evaluation return vs environment steps",
+) -> Path:
     """Overlay several runs (label -> train.csv). Mean line + ±1 std band, direct-labeled."""
     path = _ensure_parent(path)
     fig, ax = plt.subplots(figsize=(8, 4.4))
     ax.axhline(max_return, color=INK_2, lw=1, ls=(0, (4, 3)), zorder=1)
-    ax.text(1.0, max_return * 1.01, f"max return ({max_return:.0f} steps upright)", va="bottom",
-            ha="right", fontsize=8, color=INK_2, transform=ax.get_yaxis_transform())
+    ax.text(
+        1.0,
+        max_return * 1.01,
+        f"max return ({max_return:.0f} steps upright)",
+        va="bottom",
+        ha="right",
+        fontsize=8,
+        color=INK_2,
+        transform=ax.get_yaxis_transform(),
+    )
     for k, (label, csv_path) in enumerate(runs.items()):
         rows = _read_csv(csv_path)
         steps = rows["timesteps"] / 1000.0
@@ -409,8 +507,15 @@ def plot_learning_curves(runs: dict[str, str | Path], path: str | Path, max_retu
         c = SERIES[k]
         if "std_return" in rows.dtype.names:
             std = rows["std_return"]
-            ax.fill_between(steps, np.clip(mean_r - std, 0, None), np.clip(mean_r + std, None, max_return),
-                            color=c, alpha=0.12, lw=0, zorder=1)
+            ax.fill_between(
+                steps,
+                np.clip(mean_r - std, 0, None),
+                np.clip(mean_r + std, None, max_return),
+                color=c,
+                alpha=0.12,
+                lw=0,
+                zorder=1,
+            )
         ax.plot(steps, mean_r, color=c, lw=2, label=label, zorder=2 + k)
     ax.set_ylim(0, max_return * 1.08)
     ax.set_xlim(left=0)
@@ -425,11 +530,15 @@ def plot_learning_curves(runs: dict[str, str | Path], path: str | Path, max_retu
     return path
 
 
-def plot_learning_curve(csv_path: str | Path, out_path: str | Path, label: str = "eval return") -> Path:
+def plot_learning_curve(
+    csv_path: str | Path, out_path: str | Path, label: str = "eval return"
+) -> Path:
     return plot_learning_curves({label: csv_path}, out_path, title="Training curve")
 
 
-def plot_training_diagnostics(csv_path: str | Path, path: str | Path, title: str = "PPO diagnostics") -> Path:
+def plot_training_diagnostics(
+    csv_path: str | Path, path: str | Path, title: str = "PPO diagnostics"
+) -> Path:
     """Small multiples of every logged metric vs steps (return, losses, entropy...)."""
     path = _ensure_parent(path)
     rows = _read_csv(csv_path)
@@ -446,9 +555,11 @@ def plot_training_diagnostics(csv_path: str | Path, path: str | Path, title: str
         "explained_var": "baseline explained variance",
     }
     n = len(cols)
-    ncol = 2 if n > 2 else n
+    ncol = min(n, 2)
     nrow = int(np.ceil(n / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(4.2 * ncol, 2.3 * nrow + 0.5), sharex=True, squeeze=False)
+    fig, axes = plt.subplots(
+        nrow, ncol, figsize=(4.2 * ncol, 2.3 * nrow + 0.5), sharex=True, squeeze=False
+    )
     steps = rows["timesteps"] / 1000.0
     # skip the iteration-0 row for losses (nothing trained yet)
     for ax, col in zip(axes.flat, cols):
@@ -476,7 +587,9 @@ def plot_training_diagnostics(csv_path: str | Path, path: str | Path, title: str
 # ---------------------------------------------------------------------------
 
 
-def save_gif(frames: list[np.ndarray], path: str | Path, fps: int = 30, max_frames: int = 200) -> Path:
+def save_gif(
+    frames: list[np.ndarray], path: str | Path, fps: int = 30, max_frames: int = 200
+) -> Path:
     """Save MuJoCo-rendered frames (collect the episode with render=True)."""
     path = _ensure_parent(path)
     if not frames:
@@ -490,8 +603,13 @@ def save_gif(frames: list[np.ndarray], path: str | Path, fps: int = 30, max_fram
     return path
 
 
-def animate_episodes(episodes: dict[str, Episode], path: str | Path, fps: int = 25,
-                     max_frames: int = 250, dpi: int = 90) -> Path:
+def animate_episodes(
+    episodes: dict[str, Episode],
+    path: str | Path,
+    fps: int = 25,
+    max_frames: int = 250,
+    dpi: int = 90,
+) -> Path:
     """Side-by-side schematic animation, one column per episode.
 
     Top: cart on the full rail with the allowed-angle wedge and a fading tip trail.
@@ -509,8 +627,17 @@ def animate_episodes(episodes: dict[str, Episode], path: str | Path, fps: int = 
 
     k = len(eps)
     fig = plt.figure(figsize=((4.6 if k <= 2 else 3.6) * k, 4.0))
-    gs = fig.add_gridspec(2, k, height_ratios=[1.25, 1], left=0.07, right=0.98, top=0.86,
-                          bottom=0.12, hspace=0.35, wspace=0.18)
+    gs = fig.add_gridspec(
+        2,
+        k,
+        height_ratios=[1.25, 1],
+        left=0.07,
+        right=0.98,
+        top=0.86,
+        bottom=0.12,
+        hspace=0.35,
+        wspace=0.18,
+    )
     scenes, traces, clocks, statuses = [], [], [], []
     for j, (name, ep) in enumerate(zip(names, eps)):
         ax = fig.add_subplot(gs[0, j])
@@ -518,10 +645,32 @@ def animate_episodes(episodes: dict[str, Episode], path: str | Path, fps: int = 
         _style_scene(ax, (-RAIL_LIMIT - 0.08, RAIL_LIMIT + 0.08))
         ax.set_title(name, fontsize=10, loc="left")
         scenes.append(_PendulumArtist(ax))
-        clocks.append(ax.text(1.0, 1.04, "", transform=ax.transAxes, ha="right", va="bottom",
-                              fontsize=8.5, color=INK_2, family="monospace"))
-        statuses.append(ax.text(0.0, 0.98, "", transform=ax.transAxes, ha="left", va="top",
-                                fontsize=9, fontweight="bold", color=FAIL))
+        clocks.append(
+            ax.text(
+                1.0,
+                1.04,
+                "",
+                transform=ax.transAxes,
+                ha="right",
+                va="bottom",
+                fontsize=8.5,
+                color=INK_2,
+                family="monospace",
+            )
+        )
+        statuses.append(
+            ax.text(
+                0.0,
+                0.98,
+                "",
+                transform=ax.transAxes,
+                ha="left",
+                va="top",
+                fontsize=9,
+                fontweight="bold",
+                color=FAIL,
+            )
+        )
         axt = fig.add_subplot(gs[1, j])
         axt.axhspan(PHI_LIMIT, 1, color=FAIL_WASH, lw=0)
         axt.axhspan(-1, -PHI_LIMIT, color=FAIL_WASH, lw=0)
@@ -533,11 +682,16 @@ def animate_episodes(episodes: dict[str, Episode], path: str | Path, fps: int = 
             axt.set_ylabel(r"$\varphi$ (rad)")
         (line,) = axt.plot([], [], color=POLE, lw=1.1)
         traces.append(line)
-    fig.text(0.01, 0.96, f"Playback {speed:.0f}× real time" if speed >= 1.5 else "Real time",
-             fontsize=8, color=MUTED)
+    fig.text(
+        0.01,
+        0.96,
+        f"Playback {speed:.0f}× real time" if speed >= 1.5 else "Real time",
+        fontsize=8,
+        color=MUTED,
+    )
 
     frames = []
-    for f in range(0, n_max, stride):
+    for f in [*range(0, n_max - 1, stride), n_max - 1]:
         for j, ep in enumerate(eps):
             n = len(ep.phi)
             i = min(f, n - 1)
@@ -570,8 +724,13 @@ def _curve_on_grid(csv_path, grid: np.ndarray) -> np.ndarray:
     return out
 
 
-def plot_learning_curves_seeds(runs: dict[str, list], path: str | Path, max_return: float = 1000.0,
-                               grid_step: int = 500, colors: list | None = None) -> Path:
+def plot_learning_curves_seeds(
+    runs: dict[str, list],
+    path: str | Path,
+    max_return: float = 1000.0,
+    grid_step: int = 500,
+    colors: list | None = None,
+) -> Path:
     """label -> list of train.csv (one per seed). Small multiples, one panel per configuration:
     every seed as a thin line, median across seeds bold. Shows bimodal outcomes that a mean hides."""
     path = _ensure_parent(path)
@@ -580,8 +739,9 @@ def plot_learning_curves_seeds(runs: dict[str, list], path: str | Path, max_retu
     k = len(runs)
     ncol = 2 if k > 1 else 1
     nrow = int(np.ceil(k / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(5.0 * ncol, 2.9 * nrow + 0.5), sharex=True,
-                             sharey=True, squeeze=False)
+    fig, axes = plt.subplots(
+        nrow, ncol, figsize=(5.0 * ncol, 2.9 * nrow + 0.5), sharex=True, sharey=True, squeeze=False
+    )
     for j, (ax, (label, csvs)) in enumerate(zip(axes.flat, runs.items())):
         c = colors[j] if colors is not None else SERIES[j]
         curves = np.stack([_curve_on_grid(p, grid) for p in csvs])
@@ -589,14 +749,27 @@ def plot_learning_curves_seeds(runs: dict[str, list], path: str | Path, max_retu
         for cv in curves:
             ax.step(grid / 1000.0, cv, where="post", color=c, lw=1, alpha=0.45, zorder=2)
         valid = ~np.isnan(curves).any(axis=0)
-        ax.step(grid[valid] / 1000.0, np.median(curves[:, valid], axis=0), where="post",
-                color=c, lw=2.4, zorder=3)
-        solved = int((np.nanmax(curves, axis=1) >= max_return).sum())
+        ax.step(
+            grid[valid] / 1000.0,
+            np.median(curves[:, valid], axis=0),
+            where="post",
+            color=c,
+            lw=2.4,
+            zorder=3,
+        )
+        solved = sum(np.any(_read_csv(p)["mean_return"] >= max_return) for p in csvs)
         kept = int(sum(_read_csv(p)["mean_return"][-1] >= max_return for p in csvs))
         ax.set_title(label, fontsize=10)
-        ax.text(1.0, 1.02, f"{solved}/{len(csvs)} seeds reach {max_return:.0f}, {kept}/{len(csvs)} end there",
-                transform=ax.transAxes,
-                ha="right", va="bottom", fontsize=8.5, color=INK_2)
+        ax.text(
+            1.0,
+            1.02,
+            f"{solved}/{len(csvs)} seeds reach {max_return:.0f}, {kept}/{len(csvs)} end there",
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=8.5,
+            color=INK_2,
+        )
         ax.set_ylim(0, max_return * 1.08)
         ax.set_xlim(0, grid[-1] / 1000.0)
     for ax in axes.flat[k:]:
@@ -605,16 +778,22 @@ def plot_learning_curves_seeds(runs: dict[str, list], path: str | Path, max_retu
         ax.set_xlabel("environment steps (thousands)")
     for ax in axes[:, 0]:
         ax.set_ylabel("eval mean return")
-    fig.suptitle("Evaluation return per seed (thin) and median across seeds (bold)", x=0.01,
-                 ha="left", fontsize=11, fontweight="bold")
+    fig.suptitle(
+        "Evaluation return per seed (thin) and median across seeds (bold)",
+        x=0.01,
+        ha="left",
+        fontsize=11,
+        fontweight="bold",
+    )
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
     return path
 
 
-def plot_seed_metrics(table: dict[str, dict[str, list[float]]], path: str | Path,
-                      metrics: dict[str, str]) -> Path:
+def plot_seed_metrics(
+    table: dict[str, dict[str, list[float]]], path: str | Path, metrics: dict[str, str]
+) -> Path:
     """Dot plot, one panel per metric: rows = configurations, one dot per seed, tick = mean.
 
     table[config][metric] -> list of per-seed values; metrics maps metric key -> axis label."""
@@ -629,7 +808,9 @@ def plot_seed_metrics(table: dict[str, dict[str, list[float]]], path: str | Path
         for k, (cfg, y) in enumerate(zip(configs, ypos)):
             vals = np.asarray(table[cfg][key], dtype=float)
             jitter = rng.uniform(-0.12, 0.12, size=len(vals))
-            ax.scatter(vals, y + jitter, s=34, color=SERIES[k], edgecolor=SURFACE, linewidth=1, zorder=3)
+            ax.scatter(
+                vals, y + jitter, s=34, color=SERIES[k], edgecolor=SURFACE, linewidth=1, zorder=3
+            )
             finite = vals[np.isfinite(vals)]
             if len(finite):
                 ax.plot([finite.mean()] * 2, [y - 0.3, y + 0.3], color=INK, lw=1.6, zorder=4)
@@ -638,8 +819,13 @@ def plot_seed_metrics(table: dict[str, dict[str, list[float]]], path: str | Path
         ax.set_xlim(left=0)
     axes[0].set_yticks(ypos, configs)
     axes[0].tick_params(axis="y", length=0)
-    fig.suptitle("Per-seed results (dots = seeds, bar = mean)", x=0.01, ha="left",
-                 fontsize=11, fontweight="bold")
+    fig.suptitle(
+        "Per-seed results (dots = seeds, bar = mean)",
+        x=0.01,
+        ha="left",
+        fontsize=11,
+        fontweight="bold",
+    )
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)

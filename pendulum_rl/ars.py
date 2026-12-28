@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from pa4.rollout import CsvLogger, collect_episode, evaluate
+from .rollout import CsvLogger, collect_episode, evaluate
 
 
 @dataclass
@@ -60,12 +60,10 @@ class LinearPolicy:
         self.norm = RunningNorm(obs_dim)
 
     def act(self, obs) -> np.ndarray | int:
-        # TODO 1 start
         scores = self.W @ self.norm(obs)
         if self.discrete:
             return int(np.argmax(scores))
         return (self.action_high * np.tanh(scores)).astype(np.float32)
-        # TODO 1 end
 
     def get_weights(self) -> np.ndarray:
         return self.W.copy()
@@ -74,7 +72,9 @@ class LinearPolicy:
         self.W = np.asarray(W, dtype=np.float64).reshape(self.W.shape)
 
 
-def _episode_return(env, policy: LinearPolicy, W: np.ndarray, seed: int | None) -> tuple[float, int]:
+def _episode_return(
+    env, policy: LinearPolicy, W: np.ndarray, seed: int | None
+) -> tuple[float, int]:
     old = policy.get_weights()
     policy.set_weights(W)
     ep = collect_episode(env, policy.act, seed=seed, render=False)
@@ -107,11 +107,8 @@ def train_ars(
 
     while timesteps < total_timesteps:
         W = policy.get_weights()
-        # TODO 2 start
         directions = rng.standard_normal((cfg.n_delta, *W.shape))
-        # TODO 2 end
 
-        # TODO 3 start
         positive = np.empty(cfg.n_delta)
         negative = np.empty(cfg.n_delta)
         for i, direction in enumerate(directions):
@@ -119,19 +116,14 @@ def train_ars(
             positive[i], pos_steps = _episode_return(env, policy, W + perturbation, seed=None)
             negative[i], neg_steps = _episode_return(env, policy, W - perturbation, seed=None)
             timesteps += pos_steps + neg_steps
-        # TODO 3 end
 
-        # TODO 4 start
         scores = np.maximum(positive, negative)
-        top = np.argsort(scores)[-cfg.n_top:]
+        top = np.argsort(scores)[-cfg.n_top :]
         sigma = np.std([positive[top], negative[top]]) + 1e-8
-        # TODO 4 end
 
-        # TODO 5 start
         differences = positive[top] - negative[top]
         update = (differences[:, None, None] * directions[top]).sum(axis=0)
         policy.set_weights(W + cfg.lr / (cfg.n_top * sigma) * update)
-        # TODO 5 end
 
         iteration += 1
         mean_r, std_r = evaluate(env, policy.act, cfg.n_eval, seed=cfg.seed + 10_000)
