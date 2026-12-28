@@ -2,6 +2,9 @@
 /CS_4789___Programming_Assignments_*.md
 /CS_4789___Programming_Assignments_*.pdf
 
+# Local Traditional Chinese documentation
+/README.zh-TW.md
+
 # Python and Jupyter
 .venv/
 venv/
