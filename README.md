@@ -2,7 +2,9 @@
 
 English · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md)
 
-**Four controllers earn the same perfect score. Which one balances best?** Each keeps a pole upright for 40 simulated seconds. Watch the cart in the third panel travel along the rail, then compare the pole angles in the two discrete controllers.
+**All four controllers score 1,000. Why do the carts and poles move so differently?**
+
+ARS and PPO use the same scoring rule. The pole starts nearly upright. Every 0.04 seconds, the controller sends a command to the cart. A step earns one point if the pole ends the step within 0.2 radians (about 11.5°) of vertical and all state values are finite. Otherwise, the step earns zero and the episode ends immediately. **Balancing for 1,000 steps (40 seconds) earns a perfect score.**
 
 ![Four policies balancing from the same starting state, with pole angle plotted over time](docs/controllers.gif)
 
@@ -14,7 +16,7 @@ I implemented **Augmented Random Search (ARS)** in NumPy and **KL-penalized Prox
 
 ## What a perfect score hides
 
-The cart starts with the pole nearly upright. Every 0.04 seconds, the controller issues a motor command. Each healthy step earns one point. The episode ends if the pole tilts beyond 0.2 radians or the simulation reaches 1,000 steps.
+The reward places no direct cost on small oscillations, cart displacement or control effort. In the animation, both continuous controllers keep the pole nearly vertical. Yet the ARS cart reaches a peak displacement of about 0.06 m from the center of the rail, compared with 0.80 m for the PPO cart.
 
 A continuous controller can push gently or stop pushing. The six discrete commands exclude zero. Even close to equilibrium, a discrete policy has to choose a direction.
 
@@ -25,13 +27,13 @@ A continuous controller can push gently or stop pushing. The six discrete comman
 | Continuous PPO | 3/5 | 0.00183 rad | 0.454 m |
 | Discrete PPO | 5/5 | 0.02095 rad | 0.340 m |
 
-These are averages over the full 1,000-step rollouts from one common reset. **Discrete PPO reduced mean tilt by 21% compared with discrete ARS, while using 34% more peak displacement.** Both scored 1,000 in every one of these rollouts. [Compare the cart paths](docs/trained-paths.png).
+The animation shows one rollout per controller. The table averages across training seeds, using only rollouts that completed 1,000 steps from the same initial state. **Discrete PPO reduced mean tilt by 21% compared with discrete ARS, while using 34% more peak displacement.** Both scored 1,000 in every one of these rollouts. [Compare the cart paths](docs/trained-paths.png).
 
 ## How quickly does each method learn?
 
-ARS tests small changes to a linear policy, using just four weights for continuous control or 24 for discrete control. PPO learns a neural policy and a separate value function from sampled transitions.
+ARS compares small changes to the weights of a linear policy using the undiscounted return of each episode. It uses four weights for continuous control or 24 for discrete control. PPO computes discounted returns from each step onward with γ = 0.99 to train a neural policy and a separate value function. The KL penalty limits policy changes without changing the environment reward.
 
-In the original five-seed benchmark, **discrete ARS reached full return before discrete PPO on every matched seed**. The third of five seeds reached it at 22,838 versus 49,152 training steps, about 54% fewer. Each evaluation averages five episodes with deterministic actions.
+In the original five-seed benchmark, **discrete ARS reached full return before discrete PPO on every matched seed**. The third of five seeds reached it at 22,838 versus 49,152 training steps, about 54% fewer. Both methods use deterministic actions for evaluation and report the mean undiscounted return over five episodes.
 
 ![Individual training runs and median evaluation returns for the four baseline controllers](docs/learning-curves.png)
 
