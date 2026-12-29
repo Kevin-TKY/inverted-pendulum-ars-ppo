@@ -10,7 +10,7 @@ ARS and PPO use the same scoring rule. The pole starts nearly upright. Every 0.0
 
 *The animation shows all 40 seconds at 5× speed. All four controllers start from the same state. For each controller, I chose the lowest-numbered training seed with a perfect final evaluation. [See the selected seeds](docs/experiments.md#what-equal-returns-conceal).*
 
-I implemented **Augmented Random Search (ARS)** in NumPy and **KL-penalized Proximal Policy Optimization (PPO)** in PyTorch. Across 30 training runs in MuJoCo, I compared how the controllers balance the pole at a perfect score, how quickly they first reach 1,000 points and whether they still score 1,000 at the end.
+I used NumPy to implement **Augmented Random Search (ARS)** and PyTorch to implement **Proximal Policy Optimization (PPO)** with an Actor-Critic architecture and a KL penalty. Across 30 training runs in MuJoCo, I compared how the controllers balance the pole at a perfect score, how quickly they first reach 1,000 points and whether they still score 1,000 at the end.
 
 [Explore the notebook](analysis.ipynb) · [All 30 runs](docs/results.csv) · [Methods](docs/methods.md) · [Run locally](#run-locally)
 

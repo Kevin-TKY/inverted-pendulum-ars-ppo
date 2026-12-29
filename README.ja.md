@@ -10,7 +10,7 @@ ARS と PPO の採点基準は同じです。振子はほぼ直立した状態�
 
 *同じ初期状態から 40 秒間の動きを比較するため、各制御器で最終評価が満点だった試行のうち、学習時の乱数シードが最も小さいものを選びました。この選定基準はデモにのみ適用し、映像は 5 倍速で再生しています。[各制御器のシードを確認する](docs/experiments.md#what-equal-returns-conceal)*
 
-NumPy で **Augmented Random Search（ARS）** を、PyTorch で **KL ペナルティ付きの Proximal Policy Optimization（PPO）** を実装しました。MuJoCo で計 30 回の学習を行い、満点を取った方策の制御の質、初めて満点に達するまでの学習ステップ数、学習終了時にも満点を維持できたかどうかを比較しました。
+NumPy で **Augmented Random Search（ARS）** を、PyTorch で **Proximal Policy Optimization（PPO）** を実装しました。PPO には Actor-Critic アーキテクチャを採用し、KL ペナルティを加えました。MuJoCo で計 30 回の学習を行い、満点を取った方策の制御の質、初めて満点に達するまでの学習ステップ数、学習終了時にも満点を維持できたかどうかを比較しました。
 
 [分析ノートブック](analysis.ipynb) · [全 30 回の結果](docs/results.csv) · [手法と数式](docs/methods.md) · [実行方法](#実行方法)
 
